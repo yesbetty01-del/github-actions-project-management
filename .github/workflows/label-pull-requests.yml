@@ -1,0 +1,23 @@
+name: Label pull requests
+
+on:
+  pull_request:
+    types: [opened, reopened]
+
+permissions:
+    contents: read
+    pull-requests: write
+    issues: write
+    
+jobs:
+    label:
+      runs-on: ubuntu-latest
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+      steps:
+        - name: Create the label if needed and add it to the PR
+          run: |
+            gh label create "needs-review" --color FBCA04 --description "waiting for review" --force
+            gh pr edit "${{ github.event.pull_request.number }}" --add-label "needs-review"
+            
