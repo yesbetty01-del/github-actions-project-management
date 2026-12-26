@@ -11,5 +11,8 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Run CI command
+      - name: Run simple command
+        run: echo "CI Running"
+
+      - name: Complete CI
         run: echo "CI workflow completed Successfully"
