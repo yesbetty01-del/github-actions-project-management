@@ -1,0 +1,25 @@
+name: Move assigned issues to In Progress
+
+on:
+  issues:
+    types: [assigned]
+
+jobs:
+  set-status:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+      OWNER: yesbetty01-del
+      NUMBER: "2"
+      ISSUE_URL: ${{ github.event.issue.html_url }}
+    steps:
+      - name: Set Status to In Progress
+        run: |
+          set -euo pipefail
+          PROJECT_ID=$(gh project view "$NUMBER" --owner "$OWNER" --format json --jq '.id')
+          # Adds the issue if it is not on the project yet, and returns its item ID
+          ITEM_ID=$(gh project item-add "$NUMBER" --owner "$OWNER" --url "$ISSUE_URL" --format json --jq '.id')
+          FIELDS=$(gh project field-list "$NUMBER" --owner "$OWNER" --format json)
+          FIELD_ID=$(echo "$FIELDS" | jq -r '.fields[] | select(.name=="Status") | .id')
+          OPTION_ID=$(echo "$FIELDS" | jq -r '.fields[] | select(.name=="Status") | .options[] | select((.name|ascii_downcase)=="in progress") | .id')
+          gh project item-edit --id "$ITEM_ID" --project-id "$PROJECT_ID" --field-id "$FIELD_ID" --single-select-option-id "$OPTION_ID"
